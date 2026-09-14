@@ -1,0 +1,243 @@
+local player = game.Players.LocalPlayer
+
+-- 1. สร้าง ScreenGui หลัก
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "TeleportMenu"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+-- 2. สร้างหน้าต่าง (Frame) หลัก
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 200, 0, 280)
+mainFrame.Position = UDim2.new(0.5, -100, 0.5, -140)
+mainFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+mainFrame.BorderSizePixel = 0
+mainFrame.ClipsDescendants = true
+mainFrame.Parent = screenGui
+
+local mainCorner = Instance.new("UICorner")
+mainCorner.CornerRadius = UDim.new(0, 8)
+mainCorner.Parent = mainFrame
+
+-- 3. สร้างแถบด้านบน (Header) สำหรับคลิกลาก
+local header = Instance.new("Frame")
+header.Size = UDim2.new(1, 0, 0, 30)
+header.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+header.BorderSizePixel = 0
+header.Parent = mainFrame
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -40, 1, 0)
+title.Position = UDim2.new(0, 10, 0, 0)
+title.BackgroundTransparency = 1
+title.Text = "Teleport UI"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Font = Enum.Font.GothamBold
+title.TextSize = 14
+title.Parent = header
+
+-- 4. สร้างปุ่มพับจอ (Minimize)
+local minBtn = Instance.new("TextButton")
+minBtn.Size = UDim2.new(0, 30, 0, 30)
+minBtn.Position = UDim2.new(1, -30, 0, 0)
+minBtn.BackgroundTransparency = 1
+minBtn.Text = "-"
+minBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+minBtn.Font = Enum.Font.GothamBold
+minBtn.TextSize = 18
+minBtn.Parent = header
+
+-- 5. สร้างปุ่มเทเลพอร์ตที่ 1 (SCP-914)
+local tpBtn1 = Instance.new("TextButton")
+tpBtn1.Size = UDim2.new(0, 160, 0, 40)
+tpBtn1.Position = UDim2.new(0.5, -80, 0, 45)
+tpBtn1.BackgroundColor3 = Color3.fromRGB(0, 130, 255)
+tpBtn1.Text = "SCP-914"
+tpBtn1.TextColor3 = Color3.fromRGB(255, 255, 255)
+tpBtn1.Font = Enum.Font.GothamBold
+tpBtn1.TextSize = 14 
+tpBtn1.Parent = mainFrame
+
+local tpCorner1 = Instance.new("UICorner")
+tpCorner1.CornerRadius = UDim.new(0, 6)
+tpCorner1.Parent = tpBtn1
+
+-- 6. สร้างปุ่มเทเลพอร์ตที่ 2 (ไปเอาเกราะ)
+local tpBtn2 = Instance.new("TextButton")
+tpBtn2.Size = UDim2.new(0, 160, 0, 40)
+tpBtn2.Position = UDim2.new(0.5, -80, 0, 95)
+tpBtn2.BackgroundColor3 = Color3.fromRGB(0, 180, 100) 
+tpBtn2.Text = "ไปเอาเกราะ"
+tpBtn2.TextColor3 = Color3.fromRGB(255, 255, 255)
+tpBtn2.Font = Enum.Font.GothamBold
+tpBtn2.TextSize = 14 
+tpBtn2.Parent = mainFrame
+
+local tpCorner2 = Instance.new("UICorner")
+tpCorner2.CornerRadius = UDim.new(0, 6)
+tpCorner2.Parent = tpBtn2
+
+-- 7. สร้างปุ่มเทเลพอร์ตที่ 3 (กลับไปที่ CD)
+local tpBtn3 = Instance.new("TextButton")
+tpBtn3.Size = UDim2.new(0, 160, 0, 40)
+tpBtn3.Position = UDim2.new(0.5, -80, 0, 145)
+tpBtn3.BackgroundColor3 = Color3.fromRGB(200, 80, 80) 
+tpBtn3.Text = "กลับไปที่ CD"
+tpBtn3.TextColor3 = Color3.fromRGB(255, 255, 255)
+tpBtn3.Font = Enum.Font.GothamBold
+tpBtn3.TextSize = 14 
+tpBtn3.Parent = mainFrame
+
+local tpCorner3 = Instance.new("UICorner")
+tpCorner3.CornerRadius = UDim.new(0, 6)
+tpCorner3.Parent = tpBtn3
+
+-- 8. สร้างปุ่มเทเลพอร์ตที่ 4 (ไปซื้อปืน)
+local tpBtn4 = Instance.new("TextButton")
+tpBtn4.Size = UDim2.new(0, 160, 0, 40)
+tpBtn4.Position = UDim2.new(0.5, -80, 0, 195)
+tpBtn4.BackgroundColor3 = Color3.fromRGB(220, 130, 30) 
+tpBtn4.Text = "ไปซื้อปืน"
+tpBtn4.TextColor3 = Color3.fromRGB(255, 255, 255)
+tpBtn4.Font = Enum.Font.GothamBold
+tpBtn4.TextSize = 14 
+tpBtn4.Parent = mainFrame
+
+local tpCorner4 = Instance.new("UICorner")
+tpCorner4.CornerRadius = UDim.new(0, 6)
+tpCorner4.Parent = tpBtn4
+
+-- 9. สร้างข้อความเครดิตด้านล่าง
+local creditLabel = Instance.new("TextLabel")
+creditLabel.Size = UDim2.new(1, 0, 0, 20)
+creditLabel.Position = UDim2.new(0, 0, 1, -25)
+creditLabel.BackgroundTransparency = 1
+creditLabel.Text = "สร้างโดย Dev Tin Roblox"
+creditLabel.TextColor3 = Color3.fromRGB(180, 180, 180)
+creditLabel.Font = Enum.Font.Gotham
+creditLabel.TextSize = 11
+creditLabel.Parent = mainFrame
+
+-- ==========================================
+-- ระบบการทำงาน (ฟังก์ชันต่างๆ)
+-- ==========================================
+
+-- ระบบพับจอ (Minimize)
+local isMinimized = false
+minBtn.MouseButton1Click:Connect(function()
+	isMinimized = not isMinimized
+	if isMinimized then
+		mainFrame:TweenSize(UDim2.new(0, 200, 0, 30), "Out", "Quad", 0.2, true)
+		minBtn.Text = "+"
+	else
+		mainFrame:TweenSize(UDim2.new(0, 200, 0, 280), "Out", "Quad", 0.2, true)
+		minBtn.Text = "-"
+	end
+end)
+
+-- ฟังก์ชันสำหรับวาร์ป
+local function TeleportTo(x, y, z)
+	local character = player.Character or player.CharacterAdded:Wait()
+	local humanoidRootPart = character:FindFirstChild("HumanoidRootPart")
+	if humanoidRootPart then
+		humanoidRootPart.CFrame = CFrame.new(x, y, z)
+	end
+end
+
+-- ==========================================
+-- ปุ่ม 1: SCP-914 (เช็คผู้เล่นทุกทีมในระยะ 400 studs)
+-- ==========================================
+local scp914Pos = Vector3.new(250, -34, 1671) -- พิกัด SCP-914
+local checkRadius = 400 -- ปรับรัศมีเป็น 400 Studs
+
+tpBtn1.MouseButton1Click:Connect(function()
+	local canTeleport = true
+
+	-- สแกนหาผู้เล่นทุกคนในเกม (ไม่สนใจทีม)
+	for _, otherPlayer in pairs(game.Players:GetPlayers()) do
+		if otherPlayer ~= player then -- ไม่นับตัวเอง
+			local char = otherPlayer.Character
+			if char and char:FindFirstChild("HumanoidRootPart") then
+				local hrp = char.HumanoidRootPart
+				local distance = (hrp.Position - scp914Pos).Magnitude -- วัดระยะทางถึงจุดเกิด SCP-914
+				
+				-- หากมีผู้เล่นคนใดก็ตามอยู่ในระยะ 400 studs (ทุกทีม)
+				if distance <= checkRadius then
+					canTeleport = false
+					break -- หยุดสแกนทันที
+				end
+			end
+		end
+	end
+
+	-- ถ้าไม่มีใครอยู่เลย ให้วาร์ปได้
+	if canTeleport then
+		TeleportTo(250, -34, 1671)
+	else
+		-- ถ้ามีคนอยู่ ขึ้นเตือนสีแดงชั่วคราว
+		local originalText = tpBtn1.Text
+		local originalColor = tpBtn1.BackgroundColor3
+		
+		tpBtn1.Text = "มีคนอยู่ใกล้! วาร์ปไม่ได้"
+		tpBtn1.TextSize = 12
+		tpBtn1.BackgroundColor3 = Color3.fromRGB(220, 50, 50)
+		
+		task.delay(1.5, function()
+			tpBtn1.Text = originalText
+			tpBtn1.TextSize = 14
+			tpBtn1.BackgroundColor3 = originalColor
+		end)
+	end
+end)
+
+-- ปุ่ม 2 (ไปเอาเกราะ)
+tpBtn2.MouseButton1Click:Connect(function()
+	TeleportTo(-177, 19, 424)
+end)
+
+-- ปุ่ม 3 (กลับไปที่ CD)
+tpBtn3.MouseButton1Click:Connect(function()
+	TeleportTo(1702, -18, -58)
+end)
+
+-- ปุ่ม 4 (ไปซื้อปืน)
+tpBtn4.MouseButton1Click:Connect(function()
+	TeleportTo(-108, 61, 226)
+end)
+
+-- ==========================================
+-- ระบบลากหน้าต่าง (Drag)
+-- ==========================================
+local UserInputService = game:GetService("UserInputService")
+local dragging
+local dragInput
+local dragStart
+local startPos
+
+header.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		dragging = true
+		dragStart = input.Position
+		startPos = mainFrame.Position
+
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+			end
+		end)
+	end
+end)
+
+header.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+		dragInput = input
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if input == dragInput and dragging then
+		local delta = input.Position - dragStart
+		mainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+	end
+end)
