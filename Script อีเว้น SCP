@@ -1,0 +1,268 @@
+-- สร้างโดย Dev (Modified with Merchant TP & Auto Pumpkin Farmer Loop)
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- 1. สร้าง ScreenGui หลัก
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "SpecialPumpkinESP_Gui"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+-- 2. สร้าง Frame หน้าต่างหลัก (เพิ่มความสูงเป็น 200 เพื่อให้พอดีกับ 2 ปุ่ม)
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "MainFrame"
+mainFrame.Size = UDim2.new(0, 220, 0, 200)
+mainFrame.Position = UDim2.new(0.1, 0, 0.1, 0)
+mainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+mainFrame.BorderSizePixel = 0
+mainFrame.Active = true
+mainFrame.Draggable = true 
+mainFrame.Parent = screenGui
+
+local uiCorner = Instance.new("UICorner")
+uiCorner.CornerRadius = UDim.new(0, 8)
+uiCorner.Parent = mainFrame
+
+-- 3. แถบหัวข้อ (TitleBar)
+local titleBar = Instance.new("Frame")
+titleBar.Name = "TitleBar"
+titleBar.Size = UDim2.new(1, 0, 0, 35)
+titleBar.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+titleBar.BorderSizePixel = 0
+titleBar.Parent = mainFrame
+
+local titleCorner = Instance.new("UICorner")
+titleCorner.CornerRadius = UDim.new(0, 8)
+titleCorner.Parent = titleBar
+
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Size = UDim2.new(1, -40, 1, 0)
+titleLabel.Position = UDim2.new(0, 10, 0, 0)
+titleLabel.BackgroundTransparency = 1
+titleLabel.Text = "Pumpkin Helper"
+titleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+titleLabel.TextSize = 14
+titleLabel.Font = Enum.Font.GothamBold
+titleLabel.TextXAlignment = Enum.TextXAlignment.Left
+titleLabel.Parent = titleBar
+
+-- 4. ปุ่มพับจอ (Minimize Button)
+local minimizeBtn = Instance.new("TextButton")
+minimizeBtn.Size = UDim2.new(0, 30, 0, 30)
+minimizeBtn.Position = UDim2.new(1, -35, 0, 2)
+minimizeBtn.BackgroundTransparency = 1
+minimizeBtn.Text = "-"
+minimizeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+minimizeBtn.TextSize = 18
+minimizeBtn.Font = Enum.Font.GothamBold
+minimizeBtn.Parent = titleBar
+
+-- 5. ส่วนเนื้อหาภายใน GUI
+local contentFrame = Instance.new("Frame")
+contentFrame.Name = "ContentFrame"
+contentFrame.Size = UDim2.new(1, 0, 1, -35)
+contentFrame.Position = UDim2.new(0, 0, 0, 35)
+contentFrame.BackgroundTransparency = 1
+contentFrame.Parent = mainFrame
+
+-- 6. ปุ่มเปิด/ปิด "หาฟักทอง" (แทน ESP เดิม)
+local pumpkinButton = Instance.new("TextButton")
+pumpkinButton.Name = "PumpkinButton"
+pumpkinButton.Size = UDim2.new(0.85, 0, 0, 45)
+pumpkinButton.Position = UDim2.new(0.075, 0, 0.1, 0)
+pumpkinButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+pumpkinButton.BorderSizePixel = 0
+pumpkinButton.Text = "หาฟักทอง: OFF"
+pumpkinButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+pumpkinButton.TextSize = 14
+pumpkinButton.Font = Enum.Font.GothamBold
+pumpkinButton.Parent = contentFrame
+
+local btnCorner1 = Instance.new("UICorner")
+btnCorner1.CornerRadius = UDim.new(0, 6)
+btnCorner1.Parent = pumpkinButton
+
+-- 7. ปุ่ม "วาปไปหาพ่อค้า"
+local merchantButton = Instance.new("TextButton")
+merchantButton.Name = "MerchantButton"
+merchantButton.Size = UDim2.new(0.85, 0, 0, 45)
+merchantButton.Position = UDim2.new(0.075, 0, 0.55, 0)
+merchantButton.BackgroundColor3 = Color3.fromRGB(50, 120, 200)
+merchantButton.BorderSizePixel = 0
+merchantButton.Text = "วาปไปหาพ่อค้า"
+merchantButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+merchantButton.TextSize = 14
+merchantButton.Font = Enum.Font.GothamBold
+merchantButton.Parent = contentFrame
+
+local btnCorner2 = Instance.new("UICorner")
+btnCorner2.CornerRadius = UDim.new(0, 6)
+btnCorner2.Parent = merchantButton
+
+-- ระบบพับเก็บหน้าจอ (Minimize / Maximize Logic)
+local isMinimized = false
+minimizeBtn.MouseButton1Click:Connect(function()
+    isMinimized = not isMinimized
+    if isMinimized then
+        contentFrame.Visible = false
+        mainFrame:TweenSize(UDim2.new(0, 220, 0, 35), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.2, true)
+        minimizeBtn.Text = "+"
+    else
+        mainFrame:TweenSize(UDim2.new(0, 220, 0, 200), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.2, true)
+        contentFrame.Visible = true
+        minimizeBtn.Text = "-"
+    end
+end)
+
+-- ระบบ Noclip
+local noclipConnection = nil
+local function setNoclip(enabled)
+    if enabled then
+        if not noclipConnection then
+            noclipConnection = RunService.Stepped:Connect(function()
+                local char = player.Character
+                if char then
+                    for _, part in ipairs(char:GetDescendants()) do
+                        if part:IsA("BasePart") then
+                            part.CanCollide = false
+                        end
+                    end
+                end
+            end)
+        end
+    else
+        if noclipConnection then
+            noclipConnection:Disconnect()
+            noclipConnection = nil
+        end
+    end
+end
+
+-- ฟังก์ชันวาร์ปตัวละครไปยังตำแหน่งที่กำหนด
+local function teleportToPosition(targetCFrame)
+    local char = player.Character
+    if char then
+        local hrp = char:FindFirstChild("HumanoidRootPart")
+        if hrp then
+            hrp.CFrame = targetCFrame
+        end
+    end
+end
+
+-- ปุ่มวาปไปหาพ่อค้า
+merchantButton.MouseButton1Click:Connect(function()
+    teleportToPosition(CFrame.new(1250, -41, 378))
+end)
+
+-- ระบบหาฟักทองและวาร์ปอัตโนมัติทุกๆ 1.2 วินาที พร้อมไฮไลท์
+local pumpkinEnabled = false
+local activeHighlights = {}
+
+local function updatePumpkinESP()
+    if not pumpkinEnabled then
+        for _, highlight in pairs(activeHighlights) do
+            if highlight then
+                highlight:Destroy()
+            end
+        end
+        activeHighlights = {}
+        return
+    end
+
+    local firstTarget = nil
+
+    -- สแกนวัตถุทั้งหมดใน Workspace
+    for _, obj in ipairs(Workspace:GetDescendants()) do
+        local name = obj.Name
+        local isTarget = (name == "Special Pumpkin") or string.match(name, "^Pumpkin Collectible")
+        
+        if isTarget then
+            if not firstTarget then
+                firstTarget = obj
+            end
+
+            if not activeHighlights[obj] then
+                if obj:IsA("Model") or obj:IsA("Folder") or obj:IsA("BasePart") then
+                    local highlight = Instance.new("Highlight")
+                    highlight.Name = "PumpkinESP_Highlight"
+                    
+                    local adorneeTarget = obj
+                    if obj:IsA("Folder") then
+                        for _, child in ipairs(obj:GetDescendants()) do
+                            if child:IsA("BasePart") or child:IsA("Model") then
+                                adorneeTarget = child
+                                break
+                            end
+                        end
+                    end
+                    
+                    highlight.Adornee = adorneeTarget
+                    highlight.FillColor = Color3.fromRGB(255, 140, 0)      -- สีส้มฟักทอง
+                    highlight.OutlineColor = Color3.fromRGB(255, 255, 255)  -- ขอบสีขาว
+                    highlight.FillTransparency = 0.4
+                    highlight.OutlineTransparency = 0
+                    highlight.Parent = obj
+                    
+                    activeHighlights[obj] = highlight
+                end
+            end
+        end
+    end
+    
+    -- ทำความสะอาดเมื่อวัตถุถูกลบหรือหายไป
+    for obj, highlight in pairs(activeHighlights) do
+        if not obj or not obj.Parent or not obj:IsDescendantOf(Workspace) then
+            if highlight then
+                highlight:Destroy()
+            end
+            activeHighlights[obj] = nil
+        end
+    end
+
+    return firstTarget
+end
+
+-- กดปุ่ม Toggle "หาฟักทอง"
+pumpkinButton.MouseButton1Click:Connect(function()
+    pumpkinEnabled = not pumpkinEnabled
+    if pumpkinEnabled then
+        pumpkinButton.Text = "หาฟักทอง: ON"
+        pumpkinButton.BackgroundColor3 = Color3.fromRGB(50, 200, 50)
+        setNoclip(true)  -- เปิด Noclip อัตโนมัติ
+    else
+        pumpkinButton.Text = "หาฟักทอง: OFF"
+        pumpkinButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+        setNoclip(false) -- ปิด Noclip
+        updatePumpkinESP() -- ล้างไฮไลท์ออก
+    end
+end)
+
+-- ลูปทำงานทุก 1.2 วินาที: อัปเดตไฮไลท์และวาร์ปไปหาฟักทองชิ้นถัดไปเรื่อยๆ เมื่อเปิดใช้งาน
+task.spawn(function()
+    while true do
+        if pumpkinEnabled then
+            local target = updatePumpkinESP()
+            if target then
+                local targetPart = nil
+                if target:IsA("BasePart") then
+                    targetPart = target
+                elseif target:IsA("Model") then
+                    targetPart = target.PrimaryPart or target:FindFirstChildWhichIsA("BasePart", true)
+                elseif target:IsA("Folder") then
+                    targetPart = target:FindFirstChildWhichIsA("BasePart", true)
+                end
+
+                if targetPart then
+                    -- วาร์ปไปเหนือฟักทองเล็กน้อย (Y + 3) ป้องกันตัวละครติดพื้น
+                    teleportToPosition(targetPart.CFrame + Vector3.new(0, 3, 0))
+                end
+            end
+        end
+        task.wait(1.2)
+    end
+end)
